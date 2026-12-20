@@ -37,7 +37,7 @@
 <label>X (cm)<input id="posX" type="number" step="1" disabled></label><label>Y (cm)<input id="posY" type="number" step="1" disabled></label>
 <label>Largura (cm)<input id="editW" type="number" min="5" max="635" step="1" disabled></label><label>Comprimento (cm)<input id="editH" type="number" min="5" max="635" step="1" disabled></label>
 </div><div class="actions"><button id="rotate" disabled>⟳ Girar 90°</button><button id="remove" class="delete" disabled>Remover</button></div></div>
-<div class="section"><h2>Adicionar objeto</h2><div class="add-row"><select id="type"><option value="desk">Mesa de desenvolvimento</option><option value="chair">Cadeira</option><option value="wardrobe">Guarda-roupas</option><option value="queen">Cama queen</option><option value="bunk">Beliche</option><option value="rug">Tapete</option><option value="tv">TV</option><option value="object">Objeto genérico</option></select><button id="add" class="primary">+</button></div></div>
+<div class="section"><h2>Adicionar objeto</h2><div class="add-row"><select id="type"><option value="desk">Mesa de desenvolvimento</option><option value="deskL">Mesa em L</option><option value="chair">Cadeira</option><option value="wardrobe">Guarda-roupas</option><option value="queen">Cama queen</option><option value="bunk">Beliche</option><option value="rug">Tapete</option><option value="tv">TV</option><option value="object">Objeto genérico</option></select><button id="add" class="primary">+</button></div></div>
 <p class="tip">Arraste com o dedo ou mouse. Selecione e gire; no teclado, use as setas e R. Os avisos não impedem mover objetos, assim você pode testar combinações livremente. As posições X e Y são medidas a partir do canto superior esquerdo.</p>
 </aside>
 </div>
@@ -54,15 +54,20 @@ const templates={
  rug:{name:'Tapete',w:140,h:70,color:'#c3a988',angle:0},
  tv:{name:'TV LED 52″',w:115,h:5,color:'#313535',angle:0},
  desk:{name:'Mesa de desenvolvimento',w:150,h:70,color:'#98714d',angle:0},
+ deskL:{name:'Mesa em L',w:150,h:120,d:40,color:'#98714d',angle:270},
  chair:{name:'Cadeira',w:65,h:65,color:'#5e6768',angle:0},
  object:{name:'Objeto',w:60,h:60,color:'#8da9a3',angle:0}
 };
 const initial=[
-{id:'rug',type:'rug',...templates.rug,x:325,y:230},
-{id:'queen',type:'queen',...templates.queen,x:100,y:99},
-{id:'bunk',type:'bunk',...templates.bunk,x:229,y:99},
-{id:'wardrobe',type:'wardrobe',...templates.wardrobe,x:300,y:52.5},
-{id:'tv',type:'tv',...templates.tv,x:100,y:267.5}
+{id:'rug',type:'rug',...templates.rug,w:180,h:200,x:100,y:170},
+{id:'queen',type:'queen',...templates.queen,x:297,y:191,angle:90},
+{id:'bunk',type:'bunk',...templates.bunk,x:99,y:49,angle:270},
+{id:'wardrobe',type:'wardrobe',...templates.wardrobe,x:297.5,y:20,angle:0},
+{id:'tv',type:'tv',...templates.tv,x:100,y:267.5},
+{id:'desk',type:'desk',...templates.desk,x:560,y:133},
+{id:'chair',type:'chair',...templates.chair,x:572.5,y:215,angle:180},
+{id:'rug2',type:'rug',...templates.rug,x:305,y:75},
+{id:'deskL',type:'deskL',...templates.deskL,x:460,y:195}
 ];
 let objects=structuredClone(initial),selected='wardrobe',history=[],drag=null,zoom=1,seq=1,lastStatus='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -70,30 +75,50 @@ const fmt=n=>Number(n.toFixed(1)).toLocaleString('pt-BR');
 const clone=()=>structuredClone(objects);
 const selectedItem=()=>objects.find(o=>o.id===selected);
 const normalize=a=>((a%360)+360)%360;
-function rectBox(o,full=false){
+function rectBox(o){
  const swapped=o.angle%180!==0;
- let w=swapped?o.h:o.w,h=swapped?o.w:o.h;
- let x=o.x-w/2,y=o.y-h/2;
- if(full&&o.type==='bunk'){
- const a=normalize(o.angle),extra=25;
- if(a===0)h+=extra;else if(a===90){x-=extra;w+=extra;}else if(a===180){y-=extra;h+=extra;}else w+=extra;
- }
+ const w=swapped?o.h:o.w,h=swapped?o.w:o.h;
+ const x=o.x-w/2,y=o.y-h/2;
  return {x,y,w,h,r:x+w,b:y+h};
 }
+function rotateLocal(o,x,y){
+ switch(normalize(o.angle)){
+ case 90:return {x:o.x-y,y:o.y+x};
+ case 180:return {x:o.x-x,y:o.y-y};
+ case 270:return {x:o.x+y,y:o.y-x};
+ default:return {x:o.x+x,y:o.y+y};
+ }
+}
+function hitboxes(o){
+ if(o.type!=='deskL')return [rectBox(o)];
+ const x=-o.w/2,y=-o.h/2,d=o.d;
+ return [[x,y,o.w,d],[x,y+d,d,o.h-d]].filter(([, ,w,h])=>w>0&&h>0).map(([x,y,w,h])=>{
+  const p=rotateLocal(o,x,y),q=rotateLocal(o,x+w,y+h);
+  const left=Math.min(p.x,q.x),top=Math.min(p.y,q.y),r=Math.max(p.x,q.x),b=Math.max(p.y,q.y);
+  return {x:left,y:top,w:r-left,h:b-top,r,b};
+ });
+}
+function lPath(o){
+ const x=-o.w/2,y=-o.h/2,d=o.d;
+ return `M${x} ${y}H${x+o.w}V${y+d}H${x+d}V${y+o.h}H${x}Z`;
+}
+function objectDims(o,separator=' × '){
+ return [fmt(o.w),fmt(o.h),...(o.type==='deskL'?[fmt(o.d)]:[])].join(separator);
+}
 function bounded(o){
- let b=rectBox(o,true);
+ let b=rectBox(o);
  if(b.x<0)o.x-=b.x;if(b.y<0)o.y-=b.y;
- b=rectBox(o,true);if(b.r>W)o.x-=b.r-W;if(b.b>H)o.y-=b.b-H;
+ b=rectBox(o);if(b.r>W)o.x-=b.r-W;if(b.b>H)o.y-=b.b-H;
  return o;
 }
 function intersects(a,b){return a.x<b.r-.2&&a.r>b.x+.2&&a.y<b.b-.2&&a.b>b.y+.2}
 function conflictIds(){
  const ids=new Set(); const solid=objects.filter(o=>o.type!=='rug');
  for(let i=0;i<solid.length;i++){
- let a=rectBox(solid[i],true);
+ const boxes=hitboxes(solid[i]);
  // Internal partition, except the 110cm sliding opening from 8 to 118.
- if(a.x<DIV-.4&&a.r>DIV+.4&&(a.y<8||a.b>118))ids.add(solid[i].id);
- for(let j=i+1;j<solid.length;j++){let b=rectBox(solid[j],true);if(intersects(a,b)){ids.add(solid[i].id);ids.add(solid[j].id)}}
+ if(boxes.some(a=>a.x<DIV-.4&&a.r>DIV+.4&&(a.y<8||a.b>118)))ids.add(solid[i].id);
+ for(let j=i+1;j<solid.length;j++){const others=hitboxes(solid[j]);if(boxes.some(a=>others.some(b=>intersects(a,b)))){ids.add(solid[i].id);ids.add(solid[j].id)}}
  }
  return ids;
 }
@@ -139,7 +164,7 @@ function shape(o){
   for(let i=0;i<pillows;i++)out+=rect(x+pad+i*(pw+pad),y+8,pw,Math.min(35,h*.17),'#fbf9f4','#b7b2a8',6,.6);
   out+=rect(x+4,y+Math.min(44,h*.25),w-8,h-Math.min(44,h*.25)-4,'#bdb5a5','#8e877b',5,.7);
   out+=rect(x+4,y+Math.min(44,h*.25),w-8,11,'#ebe7da','#a69f90',2,.5);
-  if(bunk){let lw=Math.min(36,w*.4),lx=-lw/2;out+=rect(lx,y+h-3,lw,28,'#bb986e','#6e5239',1,1);for(let i=1;i<=3;i++)out+=`<path d="M${lx+3} ${y+h+i*6}h${lw-6}" stroke="#6e5239" stroke-width="1.3"/>`;out+=`<path d="M${x+2} ${y+25}V${y+h-12} M${x+w-2} ${y+25}V${y+h-12}" stroke="#886846" stroke-width="3"/>`}
+  if(bunk){out+=`<path d="M${x+2} ${y+25}V${y+h-12} M${x+w-2} ${y+25}V${y+h-12}" stroke="#886846" stroke-width="3"/>`}
  }else if(o.type==='wardrobe'){
   out+=rect(x,y,w,h,'#ffffff','#8a9188',1,1);
   out+=rect(x+2,y+2,w-4,h-4,'#f5f6f1','#c9cdc5',1,.5);
@@ -149,21 +174,26 @@ function shape(o){
  else if(o.type==='desk'){
   out+=rect(x,y,w,h,'url(#woodPattern)','#795b43',2,1);
   out+=rect(-Math.min(48,w*.3),y+5,Math.min(96,w*.6),7,'#2b3634','#202925',1);out+=rect(-17,y+17,34,5,'#454d4c','#343e3b',1);out+=rect(-24,y+h-18,48,10,'#39413d','#27312c',2);
+ }else if(o.type==='deskL'){
+  out+=`<path d="${lPath(o)}" fill="url(#woodPattern)" stroke="#795b43" stroke-width="1" stroke-linejoin="round"/>`;
  }else if(o.type==='chair'){out+=rect(x+6,y+5,w-12,h-12,'#687370','#46534d',10,1);out+=rect(x+3,y+2,w-6,h*.24,'#4b5955','#38453f',9,1)}
  else out+=rect(x,y,w,h,o.color,'#52665e',2,1);
  return out;
 }
 function objectMarkup(o,editing=false,conflicts=new Set()){
- let box=rectBox(o),full=rectBox(o,true),warn=conflicts.has(o.id),active=editing&&o.id===selected;
+ let box=rectBox(o),full=rectBox(o),warn=conflicts.has(o.id),active=editing&&o.id===selected;
  let txt=o.type==='wardrobe'?'Guarda-roupas':o.name;
  let labelFont=Math.min(10,Math.max(6,box.w/(txt.length*.55)));
- const secondary=o.type==='tv'?'':`${fmt(o.w)} × ${fmt(o.h)} cm`;
+ const secondary=o.type==='tv'?'':`${objectDims(o)} cm`;
  const labelY=o.type==='tv'?box.y-5:o.y+(o.type==='queen'||o.type==='bunk'?10:0);
  const labelFill=o.type==='tv'?'#424b46':'#37413a';
+ const labelPos=o.type==='deskL'?rotateLocal(o,0,-o.h/2+o.d/2):{x:o.x,y:labelY};
+ const labelTurn=o.type==='deskL'&&o.angle%180!==0?(o.angle===270?-90:90):0;
+ if(o.type==='deskL')labelFont=Math.min(10,Math.max(6,o.w/(txt.length*.55)));
  return `<g ${editing?`data-id="${esc(o.id)}" role="button" aria-label="${esc(o.name)}"`:''}>
  <g transform="translate(${o.x} ${o.y}) rotate(${o.angle})">${shape(o)}</g>
- <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="${labelFill}">${o.type==='wardrobe'&&box.w<80?`<text x="${o.x}" y="${labelY-7}" font-weight="600" font-size="7.3">Guarda-</text><text x="${o.x}" y="${labelY+2}" font-weight="600" font-size="7.3">roupas</text><text x="${o.x}" y="${labelY+12}" font-size="6.1">${fmt(o.w)} × ${fmt(o.h)}</text>`:`<text x="${o.x}" y="${labelY}" font-weight="600" font-size="${labelFont}">${esc(txt)}</text>${secondary&&box.h>24?`<text x="${o.x}" y="${labelY+10}" font-size="6.8">${esc(secondary)}</text>`:''}`}</g>
- ${editing&&(active||warn)?`<rect x="${full.x-.7}" y="${full.y-.7}" width="${full.w+1.4}" height="${full.h+1.4}" rx="2" fill="none" stroke="${active?'#216e60':'#c46b43'}" stroke-width="1.5" stroke-dasharray="${active?'none':'4 2'}" pointer-events="none"/>`:''}
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="${labelFill}"${labelTurn?` transform="rotate(${labelTurn} ${labelPos.x} ${labelPos.y})"`: ''}>${o.type==='wardrobe'&&box.w<80?`<text x="${o.x}" y="${labelY-7}" font-weight="600" font-size="7.3">Guarda-</text><text x="${o.x}" y="${labelY+2}" font-weight="600" font-size="7.3">roupas</text><text x="${o.x}" y="${labelY+12}" font-size="6.1">${fmt(o.w)} × ${fmt(o.h)}</text>`:`<text x="${labelPos.x}" y="${labelPos.y}" font-weight="600" font-size="${labelFont}">${esc(txt)}</text>${secondary&&box.h>24?`<text x="${labelPos.x}" y="${labelPos.y+10}" font-size="6.8">${esc(secondary)}</text>`:''}`}</g>
+ ${editing&&(active||warn)&&o.type==='deskL'?`<path transform="translate(${o.x} ${o.y}) rotate(${o.angle})" d="${lPath(o)}" fill="none" stroke="${active?'#216e60':'#c46b43'}" stroke-width="1.5" stroke-dasharray="${active?'none':'4 2'}" pointer-events="none"/>`:editing&&(active||warn)?`<rect x="${full.x-.7}" y="${full.y-.7}" width="${full.w+1.4}" height="${full.h+1.4}" rx="2" fill="none" stroke="${active?'#216e60':'#c46b43'}" stroke-width="1.5" stroke-dasharray="${active?'none':'4 2'}" pointer-events="none"/>`:''}
  </g>`;
 }
 function markup(editing=true,gridOn=$('grid').checked){
@@ -177,10 +207,10 @@ function render(options={}){
  $('status').classList.toggle('warn',conflicts.size>0);
  $('undo').disabled=!history.length;
  if(!options.fast){
- $('itemList').innerHTML=objects.map(a=>`<button class="item ${a.id===selected?'selected':''}" data-select="${esc(a.id)}"><i class="swatch" style="background:${a.color}"></i><span>${esc(a.name)}</span><small>${fmt(a.w)}×${fmt(a.h)}</small></button>`).join('');
+ $('itemList').innerHTML=objects.map(a=>`<button class="item ${a.id===selected?'selected':''}" data-select="${esc(a.id)}"><i class="swatch" style="background:${a.color}"></i><span>${esc(a.name)}</span><small>${objectDims(a,'×')}</small></button>`).join('');
  }
  $('selectionTitle').textContent=o?o.name:'Propriedades';
- $('dims').textContent=o?`${fmt(o.w)} × ${fmt(o.h)} cm · rotação ${o.angle}°`:'Selecione um item.';
+ $('dims').textContent=o?`${objectDims(o)} cm · rotação ${o.angle}°`:'Selecione um item.';
  for(const k of ['posX','posY','editW','editH','rotate','remove'])$(k).disabled=!o;
  if(o){const b=rectBox(o);if(document.activeElement!==$('posX'))$('posX').value=+b.x.toFixed(1);if(document.activeElement!==$('posY'))$('posY').value=+b.y.toFixed(1);if(document.activeElement!==$('editW'))$('editW').value=o.w;if(document.activeElement!==$('editH'))$('editH').value=o.h;}
 }
@@ -201,12 +231,12 @@ $('rotate').onclick=rotate;
 $('remove').onclick=()=>{const o=selectedItem();if(!o)return;remember();objects=objects.filter(a=>a.id!==o.id);selected=null;render()};
 function coordinate(k){const o=selectedItem(),v=Number($(k).value);if(!o||!Number.isFinite(v)){render();return}remember();const b=rectBox(o);if(k==='posX')o.x+=v-b.x;else o.y+=v-b.y;bounded(o);render()}
 $('posX').onchange=()=>coordinate('posX');$('posY').onchange=()=>coordinate('posY');
-function resize(k){const o=selectedItem(),v=Number($(k).value);if(!o||!Number.isFinite(v)||v<5||v>635){render();return}const older=clone();o[k==='editW'?'w':'h']=v;const b=rectBox(o,true);if(b.w>W||b.h>H){objects=older;render();return}history.push(older);bounded(o);render()}
+function resize(k){const o=selectedItem(),v=Number($(k).value);if(!o||!Number.isFinite(v)||v<(o.type==='deskL'?o.d:5)||v>635){render();return}const older=clone();o[k==='editW'?'w':'h']=v;const b=rectBox(o);if(b.w>W||b.h>H){objects=older;render();return}history.push(older);bounded(o);render()}
 $('editW').onchange=()=>resize('editW');$('editH').onchange=()=>resize('editH');
 $('grid').onchange=()=>render();$('snap').onchange=()=>render();$('step').onchange=()=>render();
 $('undo').onclick=()=>{if(!history.length)return;objects=history.pop();if(!selectedItem())selected=null;render()};
 $('reset').onclick=()=>{remember();objects=structuredClone(initial);selected='wardrobe';render()};
-$('add').onclick=()=>{const type=$('type').value;remember();const o={id:'new-'+Date.now()+'-'+seq++,type,...templates[type],x:517.5,y:135};objects.push(o);bounded(o);selected=o.id;render()};
+$('add').onclick=()=>{const type=$('type').value;remember();const o={id:'new-'+Date.now()+'-'+seq++,type,...templates[type],x:type==='deskL'?460:517.5,y:type==='deskL'?195:135};objects.push(o);bounded(o);selected=o.id;render()};
 document.addEventListener('keydown',e=>{
  if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;
  const o=selectedItem(); if(!o)return;
@@ -221,7 +251,7 @@ function exportSvg(){return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns=
 $('saveSvg').onclick=()=>download('planta-quarto.svg',exportSvg(),'image/svg+xml');
 $('saveJson').onclick=()=>download('projeto-quarto.json',JSON.stringify({version:1,units:'cm',objects},null,2),'application/json');
 $('openJson').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!Array.isArray(p.objects)||p.objects.length>100)throw Error('Lista inválida');let next=p.objects.map((o,i)=>{if(!templates[o.type]||!['x','y','w','h','angle'].every(k=>Number.isFinite(o[k]))||o.w<5||o.h<5||o.angle%90!==0)throw Error('Objeto inválido');const obj={...templates[o.type],id:'import-'+i,type:o.type,w:o.w,h:o.h,x:o.x,y:o.y,angle:normalize(o.angle)};const b=rectBox(obj,true);if(b.w>W||b.h>H)throw Error('Objeto maior que a planta');return bounded(obj)});remember();objects=next;selected=null;render()}catch(err){alert('Não foi possível abrir o projeto: '+err.message)}finally{e.target.value=''}};
+$('file').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!Array.isArray(p.objects)||p.objects.length>100)throw Error('Lista inválida');let next=p.objects.map((o,i)=>{if(!templates[o.type]||!['x','y','w','h','angle'].every(k=>Number.isFinite(o[k]))||o.w<(o.type==='deskL'?templates.deskL.d:5)||o.h<(o.type==='deskL'?templates.deskL.d:5)||o.angle%90!==0)throw Error('Objeto inválido');const obj={...templates[o.type],id:'import-'+i,type:o.type,w:o.w,h:o.h,x:o.x,y:o.y,angle:normalize(o.angle)};const b=rectBox(obj);if(b.w>W||b.h>H)throw Error('Objeto maior que a planta');return bounded(obj)});remember();objects=next;selected=null;render()}catch(err){alert('Não foi possível abrir o projeto: '+err.message)}finally{e.target.value=''}};
 window.roomEditor={exportSvg,getState:()=>structuredClone(objects)};
 render();
 })();
