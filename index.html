@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planta • Editor de ambientes</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--paper:#fff;--ink:#242728;--muted:#737876;--line:#dddcd4;--accent:#216e60;--pale:#e9f4ef;--warn:#a14d24;--shadow:0 4px 22px #263b2d0b;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button,select,input{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 12px;min-height:40px}button{font-weight:600;cursor:pointer}button:hover{border-color:#8b9a93;background:#f7faf8}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #86c6b3;outline-offset:2px}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.primary:hover{background:#195b4d;color:white}.icon-btn{padding:9px 12px}.app{max-width:1440px;margin:auto;padding:24px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:40px;height:40px;border-radius:10px;background:var(--accent);color:white;display:grid;place-items:center;font-size:24px}.header h1{font-size:23px;margin:0;letter-spacing:-.6px}.header p{margin:3px 0 0;color:var(--muted);font-size:13px}.shell{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}.pane{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:12px;border-bottom:1px solid var(--line)}.separator{height:28px;width:1px;background:var(--line);margin:0 3px}.check{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 3px}.check input{accent-color:var(--accent);min-height:0;min-width:17px;height:17px}.canvas-wrap{overflow:auto;background:#fbfaf7;min-height:240px;padding:10px;position:relative}.canvas{width:100%;min-width:0;display:block;touch-action:none;user-select:none;cursor:default}.canvas [data-id]{cursor:grab}.canvas [data-id]:active{cursor:grabbing}.canvas-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:11px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}.warn{color:var(--warn);font-weight:600}.sidebar{padding:16px;display:flex;flex-direction:column;gap:14px}.sidebar h2{font-size:16px;margin:0 0 10px}.items{display:flex;flex-direction:column;gap:5px}.item{display:flex;align-items:center;gap:9px;text-align:left;width:100%;font-size:13px;font-weight:500;background:#fff;border:1px solid transparent;padding:8px 9px}.item:hover,.item.selected{background:var(--pale);border-color:#a4ccbf;color:#195b4d}.item small{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:11px}.swatch{width:13px;height:13px;border-radius:3px;border:1px solid #9b9e99;display:inline-block;flex-shrink:0}.section{border-top:1px solid var(--line);padding-top:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fields label{font-size:12px;color:var(--muted)}.fields input{display:block;width:100%;padding:9px;margin-top:4px;min-height:40px;color:var(--ink);font-variant-numeric:tabular-nums}.detail{color:var(--muted);font-size:12px;line-height:1.45;margin:0 0 9px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.actions button{flex:1;white-space:nowrap}.add-row{display:flex;gap:6px}.add-row select{width:100%;min-width:0;padding:8px}.tip{font-size:12px;color:var(--muted);margin:0;line-height:1.6}.header-actions{display:flex;gap:8px;flex-wrap:wrap}.mobile-only{display:none}.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.legend span{display:flex;gap:5px;align-items:center}.legend i{width:10px;height:10px;display:inline-block;border-radius:2px}.legend .collision{background:#db997c}.canvas-footer .status{flex:1;text-align:right}.delete{color:#9d3d30}.number{white-space:nowrap}
+@media(max-width:850px){.app{padding:12px}.shell{grid-template-columns:1fr}.header{align-items:flex-start;flex-wrap:wrap}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sidebar .section{border:0;padding:0}.sidebar .tip{grid-column:1/-1}.canvas-wrap{padding:4px}.header h1{font-size:20px}.header-actions{justify-content:flex-start}.mobile-only{display:inline}.canvas-footer .status{text-align:left}}
+@media(max-width:480px){.app{padding:8px}.header{gap:9px}.header-actions button{font-size:12px;padding:8px}.sidebar{display:flex}.toolbar{padding:8px;gap:5px}.toolbar button,.toolbar select{font-size:12px;padding:8px}.separator{display:none}.canvas-wrap{min-height:0}.canvas-footer{font-size:12px}.brand-icon{width:34px;height:34px}.header p{font-size:12px}.canvas{min-width:610px}.canvas-wrap{padding:6px}.item small{font-size:12px}button,select,input{min-height:42px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="header">
+  <div class="brand"><div class="brand-icon" aria-hidden="true">⌑</div><div><h1>Planta do quarto</h1><p>Quarto + escritório · 6,35 × 2,70 m · escala em centímetros</p></div></div>
+  <div class="header-actions"><button id="saveJson">Salvar projeto</button><button id="openJson">Abrir projeto</button><button id="saveSvg" class="primary">Exportar SVG</button><input type="file" accept=".json,application/json" id="file" hidden></div>
+</header>
+<div class="shell">
+<section class="pane" aria-label="Editor da planta">
+<div class="toolbar">
+  <button id="undo" title="Desfazer última alteração">↶ Desfazer</button><button id="reset">Restaurar</button><span class="separator"></span>
+  <label class="check"><input type="checkbox" id="snap" checked> Snapping</label>
+  <select id="step" aria-label="Passo de encaixe"><option value="1">1 cm</option><option value="5" selected>5 cm</option><option value="10">10 cm</option><option value="20">20 cm</option></select>
+  <label class="check"><input type="checkbox" id="grid" checked> Grade</label><span class="separator"></span>
+  <button id="zoomOut" aria-label="Diminuir zoom">−</button><button id="zoomIn" aria-label="Aumentar zoom">+</button><button id="fit" title="Enquadrar toda a planta">Enquadrar</button>
+</div>
+<div class="canvas-wrap" id="canvasWrap">
+<svg id="plan" class="canvas" xmlns="http://www.w3.org/2000/svg" viewBox="-35 -38 690 360" role="img" aria-label="Planta interativa do quarto e escritório"></svg>
+</div>
+<div class="canvas-footer"><div class="legend"><span><i style="background:#216e60"></i>Selecionado</span><span><i class="collision"></i>Sobreposição / parede</span></div><div class="status" id="status" aria-live="polite">Arraste um móvel para começar.</div></div>
+</section>
+<aside class="pane sidebar">
+<div><h2>Móveis e objetos</h2><div class="items" id="itemList"></div></div>
+<div class="section"><h2 id="selectionTitle">Propriedades</h2><p class="detail" id="dims">Selecione um item.</p><div class="fields">
+<label>X (cm)<input id="posX" type="number" step="1" disabled></label><label>Y (cm)<input id="posY" type="number" step="1" disabled></label>
+<label>Largura (cm)<input id="editW" type="number" min="5" max="635" step="1" disabled></label><label>Comprimento (cm)<input id="editH" type="number" min="5" max="635" step="1" disabled></label>
+</div><div class="actions"><button id="rotate" disabled>⟳ Girar 90°</button><button id="remove" class="delete" disabled>Remover</button></div></div>
+<div class="section"><h2>Adicionar objeto</h2><div class="add-row"><select id="type"><option value="desk">Mesa de desenvolvimento</option><option value="chair">Cadeira</option><option value="wardrobe">Guarda-roupas</option><option value="queen">Cama queen</option><option value="bunk">Beliche</option><option value="rug">Tapete</option><option value="tv">TV</option><option value="object">Objeto genérico</option></select><button id="add" class="primary">+</button></div></div>
+<p class="tip">Arraste com o dedo ou mouse. Selecione e gire; no teclado, use as setas e R. Os avisos não impedem mover objetos, assim você pode testar combinações livremente. As posições X e Y são medidas a partir do canto superior esquerdo.</p>
+</aside>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), svg=$('plan'), NS='http://www.w3.org/2000/svg';
+const W=635,H=270,DIV=400;
+const templates={
+ queen:{name:'Queen',w:158,h:198,color:'#b2aa9b',angle:0},
+ bunk:{name:'Beliche',w:98,h:198,color:'#b2aa9b',angle:0},
+ wardrobe:{name:'Guarda-roupas branco',w:105,h:40,color:'#ffffff',angle:90},
+ rug:{name:'Tapete',w:140,h:70,color:'#c3a988',angle:0},
+ tv:{name:'TV LED 52″',w:115,h:5,color:'#313535',angle:0},
+ desk:{name:'Mesa de desenvolvimento',w:150,h:70,color:'#98714d',angle:0},
+ chair:{name:'Cadeira',w:65,h:65,color:'#5e6768',angle:0},
+ object:{name:'Objeto',w:60,h:60,color:'#8da9a3',angle:0}
+};
+const initial=[
+{id:'rug',type:'rug',...templates.rug,x:325,y:230},
+{id:'queen',type:'queen',...templates.queen,x:100,y:99},
+{id:'bunk',type:'bunk',...templates.bunk,x:229,y:99},
+{id:'wardrobe',type:'wardrobe',...templates.wardrobe,x:300,y:52.5},
+{id:'tv',type:'tv',...templates.tv,x:100,y:267.5}
+];
+let objects=structuredClone(initial),selected='wardrobe',history=[],drag=null,zoom=1,seq=1,lastStatus='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const fmt=n=>Number(n.toFixed(1)).toLocaleString('pt-BR');
+const clone=()=>structuredClone(objects);
+const selectedItem=()=>objects.find(o=>o.id===selected);
+const normalize=a=>((a%360)+360)%360;
+function rectBox(o,full=false){
+ const swapped=o.angle%180!==0;
+ let w=swapped?o.h:o.w,h=swapped?o.w:o.h;
+ let x=o.x-w/2,y=o.y-h/2;
+ if(full&&o.type==='bunk'){
+ const a=normalize(o.angle),extra=25;
+ if(a===0)h+=extra;else if(a===90){x-=extra;w+=extra;}else if(a===180){y-=extra;h+=extra;}else w+=extra;
+ }
+ return {x,y,w,h,r:x+w,b:y+h};
+}
+function bounded(o){
+ let b=rectBox(o,true);
+ if(b.x<0)o.x-=b.x;if(b.y<0)o.y-=b.y;
+ b=rectBox(o,true);if(b.r>W)o.x-=b.r-W;if(b.b>H)o.y-=b.b-H;
+ return o;
+}
+function intersects(a,b){return a.x<b.r-.2&&a.r>b.x+.2&&a.y<b.b-.2&&a.b>b.y+.2}
+function conflictIds(){
+ const ids=new Set(); const solid=objects.filter(o=>o.type!=='rug');
+ for(let i=0;i<solid.length;i++){
+ let a=rectBox(solid[i],true);
+ // Internal partition, except the 110cm sliding opening from 8 to 118.
+ if(a.x<DIV-.4&&a.r>DIV+.4&&(a.y<8||a.b>118))ids.add(solid[i].id);
+ for(let j=i+1;j<solid.length;j++){let b=rectBox(solid[j],true);if(intersects(a,b)){ids.add(solid[i].id);ids.add(solid[j].id)}}
+ }
+ return ids;
+}
+function remember(){history.push(clone());if(history.length>50)history.shift();$('undo').disabled=false}
+function snapPosition(o,x,y){
+ o.x=x;o.y=y;if(!$('snap').checked){o.x=Math.round(x*10)/10;o.y=Math.round(y*10)/10;return bounded(o)}
+ const s=+$('step').value,b=rectBox(o),gx=Math.round(b.x/s)*s,gy=Math.round(b.y/s)*s;
+ let dx=gx-b.x,dy=gy-b.y;
+ const xs=[0,DIV,W],ys=[0,H];
+ for(const other of objects){if(other.id===o.id||other.type==='rug')continue;let q=rectBox(other);xs.push(q.x,q.r);ys.push(q.y,q.b)}
+ let bx=Infinity,by=Infinity;
+ for(const edge of [b.x,b.r])for(const target of xs){let d=target-edge;if(Math.abs(d)<4&&Math.abs(d)<Math.abs(bx))bx=d}
+ for(const edge of [b.y,b.b])for(const target of ys){let d=target-edge;if(Math.abs(d)<4&&Math.abs(d)<Math.abs(by))by=d}
+ o.x+=Number.isFinite(bx)?bx:dx;o.y+=Number.isFinite(by)?by:dy;
+ return bounded(o);
+}
+function dimsMarkup(){
+ return `<g stroke="#535b55" stroke-width=".7" fill="none"><path d="M0 -18H635 M0 -23V-13 M635 -23V-13 M-17 0V270 M-22 0H-12 M-22 270H-12 M0 286H400 M400 286H635 M0 281V291 M400 281V291 M635 281V291"/></g><g fill="#3f4941" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle"><text x="317.5" y="-23">6,35 m</text><text transform="translate(-23 135) rotate(-90)">2,70 m</text><text x="200" y="299">4,00 m</text><text x="517.5" y="299">2,35 m</text></g>`;
+}
+function baseMarkup(gridOn){
+ return `<defs>
+ <pattern id="minorGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#d8d8ce" stroke-width=".35"/></pattern>
+ <pattern id="majorGrid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minorGrid)"/><path d="M50 0H0V50" fill="none" stroke="#b9c0b6" stroke-width=".6"/></pattern>
+ <pattern id="rugPattern" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#c4b093"/><path d="M0 1.5H3 M1.5 0V3" stroke="#ac977b" stroke-opacity=".5" stroke-width=".35"/></pattern>
+ <pattern id="woodPattern" width="14" height="5" patternUnits="userSpaceOnUse"><rect width="14" height="5" fill="#ae835c"/><path d="M0 1H14 M0 4H14" fill="none" stroke="#8c6646" stroke-opacity=".45" stroke-width=".35"/></pattern>
+ </defs><rect x="0" y="0" width="400" height="270" fill="#f3eee3"/><rect x="400" y="0" width="235" height="270" fill="#edf0e9"/>
+ <rect x="0" y="0" width="635" height="270" fill="url(#majorGrid)" opacity="${gridOn?.6:0}"/>
+ <g fill="#6f756b" font-family="system-ui,sans-serif" font-size="10" font-weight="600" text-anchor="middle"><text x="200" y="312">Quarto · 10,80 m²</text><text x="517.5" y="312">Escritório · 6,35 m²</text></g>
+ <g stroke="#956a43" stroke-width="4.5" fill="none" stroke-linecap="butt"><path d="M0 80V0H400 M400 0H473 M603 0H635V270H0V190 M400 0V8 M400 118V270"/></g>
+ <g stroke="#777d75" stroke-width="1.1" fill="#fff"><rect x="-2.4" y="80" width="4.8" height="110"/><rect x="397.5" y="8" width="5" height="110"/><rect x="473" y="-2.5" width="130" height="5"/></g>
+ <g stroke="#8d938a" stroke-width=".7"><path d="M399 8V118 M401 8V118 M473 -1H603 M473 1H603"/></g>
+ <g fill="#525c54" font-family="system-ui,sans-serif" font-size="9" font-weight="600"><text x="7" y="135">P1</text><text x="406" y="64">P2</text><text x="538" y="-7" text-anchor="middle">P3</text></g>${dimsMarkup()}`;
+}
+function shape(o){
+ const w=o.w,h=o.h,x=-w/2,y=-h/2;
+ const rect=(a,b,c,d,fill,stroke='#625f54',rx=2,sw=.8)=>`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+ let out='';
+ if(o.type==='queen'||o.type==='bunk'){
+  const bunk=o.type==='bunk';
+  out+=rect(x,y,w,h,bunk?'url(#woodPattern)':'#a68465','#795b43',2,1);
+  out+=rect(x+3,y+4,w-6,h-8,'#faf7ef','#9a9281',5);
+  const pad=7, pillows=bunk?1:2,pw=(w-pad*(pillows+1))/pillows;
+  for(let i=0;i<pillows;i++)out+=rect(x+pad+i*(pw+pad),y+8,pw,Math.min(35,h*.17),'#fbf9f4','#b7b2a8',6,.6);
+  out+=rect(x+4,y+Math.min(44,h*.25),w-8,h-Math.min(44,h*.25)-4,'#bdb5a5','#8e877b',5,.7);
+  out+=rect(x+4,y+Math.min(44,h*.25),w-8,11,'#ebe7da','#a69f90',2,.5);
+  if(bunk){let lw=Math.min(36,w*.4),lx=-lw/2;out+=rect(lx,y+h-3,lw,28,'#bb986e','#6e5239',1,1);for(let i=1;i<=3;i++)out+=`<path d="M${lx+3} ${y+h+i*6}h${lw-6}" stroke="#6e5239" stroke-width="1.3"/>`;out+=`<path d="M${x+2} ${y+25}V${y+h-12} M${x+w-2} ${y+25}V${y+h-12}" stroke="#886846" stroke-width="3"/>`}
+ }else if(o.type==='wardrobe'){
+  out+=rect(x,y,w,h,'#ffffff','#8a9188',1,1);
+  out+=rect(x+2,y+2,w-4,h-4,'#f5f6f1','#c9cdc5',1,.5);
+  out+=`<path d="M${x+2} ${y+h-3}H${x+w-2} M0 ${y+h-7}V${y+h-1}" stroke="#7a8179" stroke-width="1.4"/><path d="M-12 ${y+h-5}h8 M4 ${y+h-5}h8" stroke="#555d56" stroke-width="1.5" stroke-linecap="round"/>`;
+ }else if(o.type==='rug')out+=rect(x,y,w,h,'url(#rugPattern)','#9b8468',5,.7);
+ else if(o.type==='tv'){out+=rect(x,y,w,h,'#272c2d','#151717',1,.5);out+=`<path d="M${x+3} ${y+1}H${x+w-3}" stroke="#899392" stroke-width=".6"/>`}
+ else if(o.type==='desk'){
+  out+=rect(x,y,w,h,'url(#woodPattern)','#795b43',2,1);
+  out+=rect(-Math.min(48,w*.3),y+5,Math.min(96,w*.6),7,'#2b3634','#202925',1);out+=rect(-17,y+17,34,5,'#454d4c','#343e3b',1);out+=rect(-24,y+h-18,48,10,'#39413d','#27312c',2);
+ }else if(o.type==='chair'){out+=rect(x+6,y+5,w-12,h-12,'#687370','#46534d',10,1);out+=rect(x+3,y+2,w-6,h*.24,'#4b5955','#38453f',9,1)}
+ else out+=rect(x,y,w,h,o.color,'#52665e',2,1);
+ return out;
+}
+function objectMarkup(o,editing=false,conflicts=new Set()){
+ let box=rectBox(o),full=rectBox(o,true),warn=conflicts.has(o.id),active=editing&&o.id===selected;
+ let txt=o.type==='wardrobe'?'Guarda-roupas':o.name;
+ let labelFont=Math.min(10,Math.max(6,box.w/(txt.length*.55)));
+ const secondary=o.type==='tv'?'':`${fmt(o.w)} × ${fmt(o.h)} cm`;
+ const labelY=o.type==='tv'?box.y-5:o.y+(o.type==='queen'||o.type==='bunk'?10:0);
+ const labelFill=o.type==='tv'?'#424b46':'#37413a';
+ return `<g ${editing?`data-id="${esc(o.id)}" role="button" aria-label="${esc(o.name)}"`:''}>
+ <g transform="translate(${o.x} ${o.y}) rotate(${o.angle})">${shape(o)}</g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="${labelFill}">${o.type==='wardrobe'&&box.w<80?`<text x="${o.x}" y="${labelY-7}" font-weight="600" font-size="7.3">Guarda-</text><text x="${o.x}" y="${labelY+2}" font-weight="600" font-size="7.3">roupas</text><text x="${o.x}" y="${labelY+12}" font-size="6.1">${fmt(o.w)} × ${fmt(o.h)}</text>`:`<text x="${o.x}" y="${labelY}" font-weight="600" font-size="${labelFont}">${esc(txt)}</text>${secondary&&box.h>24?`<text x="${o.x}" y="${labelY+10}" font-size="6.8">${esc(secondary)}</text>`:''}`}</g>
+ ${editing&&(active||warn)?`<rect x="${full.x-.7}" y="${full.y-.7}" width="${full.w+1.4}" height="${full.h+1.4}" rx="2" fill="none" stroke="${active?'#216e60':'#c46b43'}" stroke-width="1.5" stroke-dasharray="${active?'none':'4 2'}" pointer-events="none"/>`:''}
+ </g>`;
+}
+function markup(editing=true,gridOn=$('grid').checked){
+ let conflicts=editing?conflictIds():new Set();
+ let ordered=[...objects].sort((a,b)=>(a.type==='rug'?-1:0)-(b.type==='rug'?-1:0));
+ return baseMarkup(gridOn)+ordered.map(o=>objectMarkup(o,editing,conflicts)).join('');
+}
+function render(options={}){
+ svg.innerHTML=markup();const conflicts=conflictIds(),o=selectedItem();
+ $('status').textContent=conflicts.size?`${conflicts.size} objeto(s) em conflito geométrico`:o?`${o.name} selecionado`:'Arraste um móvel para começar.';
+ $('status').classList.toggle('warn',conflicts.size>0);
+ $('undo').disabled=!history.length;
+ if(!options.fast){
+ $('itemList').innerHTML=objects.map(a=>`<button class="item ${a.id===selected?'selected':''}" data-select="${esc(a.id)}"><i class="swatch" style="background:${a.color}"></i><span>${esc(a.name)}</span><small>${fmt(a.w)}×${fmt(a.h)}</small></button>`).join('');
+ }
+ $('selectionTitle').textContent=o?o.name:'Propriedades';
+ $('dims').textContent=o?`${fmt(o.w)} × ${fmt(o.h)} cm · rotação ${o.angle}°`:'Selecione um item.';
+ for(const k of ['posX','posY','editW','editH','rotate','remove'])$(k).disabled=!o;
+ if(o){const b=rectBox(o);if(document.activeElement!==$('posX'))$('posX').value=+b.x.toFixed(1);if(document.activeElement!==$('posY'))$('posY').value=+b.y.toFixed(1);if(document.activeElement!==$('editW'))$('editW').value=o.w;if(document.activeElement!==$('editH'))$('editH').value=o.h;}
+}
+function point(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointerdown',e=>{
+ if(e.button!==0&&e.pointerType==='mouse')return;
+ const el=e.target.closest('[data-id]');
+ if(!el){selected=null;render();return}
+ const o=objects.find(a=>a.id===el.dataset.id);if(!o)return;
+ e.preventDefault();selected=o.id;const p=point(e);drag={id:o.id,dx:o.x-p.x,dy:o.y-p.y,before:clone(),startX:p.x,startY:p.y,moved:false,pointerId:e.pointerId};svg.setPointerCapture(e.pointerId);render();
+});
+svg.addEventListener('pointermove',e=>{if(!drag||drag.pointerId!==e.pointerId)return;const o=objects.find(a=>a.id===drag.id),p=point(e);if(!o)return;if(!drag.moved&&Math.hypot(p.x-drag.startX,p.y-drag.startY)<1)return;drag.moved=true;snapPosition(o,p.x+drag.dx,p.y+drag.dy);render({fast:true})});
+function stopDrag(e){if(!drag||drag.pointerId!==e.pointerId)return;if(drag.moved){history.push(drag.before);if(history.length>50)history.shift();}drag=null;try{svg.releasePointerCapture(e.pointerId)}catch{}render();}
+svg.addEventListener('pointerup',stopDrag);svg.addEventListener('pointercancel',stopDrag);
+$('itemList').addEventListener('click',e=>{let b=e.target.closest('[data-select]');if(b){selected=b.dataset.select;render()}});
+function rotate(){const o=selectedItem();if(!o)return;remember();o.angle=normalize(o.angle+90);bounded(o);render()}
+$('rotate').onclick=rotate;
+$('remove').onclick=()=>{const o=selectedItem();if(!o)return;remember();objects=objects.filter(a=>a.id!==o.id);selected=null;render()};
+function coordinate(k){const o=selectedItem(),v=Number($(k).value);if(!o||!Number.isFinite(v)){render();return}remember();const b=rectBox(o);if(k==='posX')o.x+=v-b.x;else o.y+=v-b.y;bounded(o);render()}
+$('posX').onchange=()=>coordinate('posX');$('posY').onchange=()=>coordinate('posY');
+function resize(k){const o=selectedItem(),v=Number($(k).value);if(!o||!Number.isFinite(v)||v<5||v>635){render();return}const older=clone();o[k==='editW'?'w':'h']=v;const b=rectBox(o,true);if(b.w>W||b.h>H){objects=older;render();return}history.push(older);bounded(o);render()}
+$('editW').onchange=()=>resize('editW');$('editH').onchange=()=>resize('editH');
+$('grid').onchange=()=>render();$('snap').onchange=()=>render();$('step').onchange=()=>render();
+$('undo').onclick=()=>{if(!history.length)return;objects=history.pop();if(!selectedItem())selected=null;render()};
+$('reset').onclick=()=>{remember();objects=structuredClone(initial);selected='wardrobe';render()};
+$('add').onclick=()=>{const type=$('type').value;remember();const o={id:'new-'+Date.now()+'-'+seq++,type,...templates[type],x:517.5,y:135};objects.push(o);bounded(o);selected=o.id;render()};
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName))return;
+ const o=selectedItem(); if(!o)return;
+ if(e.key.toLowerCase()==='r'){e.preventDefault();rotate();return}
+ const delta=e.shiftKey?1:($('snap').checked?+$('step').value:1),mov={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]}[e.key];
+ if(mov){e.preventDefault();remember();o.x+=mov[0];o.y+=mov[1];bounded(o);render()}
+});
+function zoomSet(){const wrap=$('canvasWrap');const base=Math.max(wrap.clientWidth-16,innerWidth<480?610:0);svg.style.width=Math.round(base*zoom)+'px';svg.style.minWidth='0';}
+$('zoomIn').onclick=()=>{zoom=Math.min(3,zoom+.25);zoomSet()};$('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom-.25);zoomSet()};$('fit').onclick=()=>{zoom=1;svg.style.width='100%';svg.style.minWidth='0';};
+function download(name,content,mime){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([content],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportSvg(){return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -38 690 360" width="690mm" height="360mm"><title>Planta quarto e escritório</title><desc>Geometria em centímetros; planta 635 por 270 cm. SVG dimensionado para impressão em escala 1:10.</desc><rect x="-35" y="-38" width="690" height="360" fill="#fff"/>'+markup(false,false)+'</svg>'}
+$('saveSvg').onclick=()=>download('planta-quarto.svg',exportSvg(),'image/svg+xml');
+$('saveJson').onclick=()=>download('projeto-quarto.json',JSON.stringify({version:1,units:'cm',objects},null,2),'application/json');
+$('openJson').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!Array.isArray(p.objects)||p.objects.length>100)throw Error('Lista inválida');let next=p.objects.map((o,i)=>{if(!templates[o.type]||!['x','y','w','h','angle'].every(k=>Number.isFinite(o[k]))||o.w<5||o.h<5||o.angle%90!==0)throw Error('Objeto inválido');const obj={...templates[o.type],id:'import-'+i,type:o.type,w:o.w,h:o.h,x:o.x,y:o.y,angle:normalize(o.angle)};const b=rectBox(obj,true);if(b.w>W||b.h>H)throw Error('Objeto maior que a planta');return bounded(obj)});remember();objects=next;selected=null;render()}catch(err){alert('Não foi possível abrir o projeto: '+err.message)}finally{e.target.value=''}};
+window.roomEditor={exportSvg,getState:()=>structuredClone(objects)};
+render();
+})();
+</script>
+</body>
+</html>

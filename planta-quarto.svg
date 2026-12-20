@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -38 690 360" width="690mm" height="360mm"><title>Planta quarto e escritório</title><desc>Geometria em centímetros; planta 635 por 270 cm. SVG dimensionado para impressão em escala 1:10.</desc><rect x="-35" y="-38" width="690" height="360" fill="#fff"/><defs>
+ <pattern id="minorGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#d8d8ce" stroke-width=".35"/></pattern>
+ <pattern id="majorGrid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#minorGrid)"/><path d="M50 0H0V50" fill="none" stroke="#b9c0b6" stroke-width=".6"/></pattern>
+ <pattern id="rugPattern" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#c4b093"/><path d="M0 1.5H3 M1.5 0V3" stroke="#ac977b" stroke-opacity=".5" stroke-width=".35"/></pattern>
+ <pattern id="woodPattern" width="14" height="5" patternUnits="userSpaceOnUse"><rect width="14" height="5" fill="#ae835c"/><path d="M0 1H14 M0 4H14" fill="none" stroke="#8c6646" stroke-opacity=".45" stroke-width=".35"/></pattern>
+ </defs><rect x="0" y="0" width="400" height="270" fill="#f3eee3"/><rect x="400" y="0" width="235" height="270" fill="#edf0e9"/>
+ <rect x="0" y="0" width="635" height="270" fill="url(#majorGrid)" opacity="0"/>
+ <g fill="#6f756b" font-family="system-ui,sans-serif" font-size="10" font-weight="600" text-anchor="middle"><text x="200" y="312">Quarto · 10,80 m²</text><text x="517.5" y="312">Escritório · 6,35 m²</text></g>
+ <g stroke="#956a43" stroke-width="4.5" fill="none" stroke-linecap="butt"><path d="M0 80V0H400 M400 0H473 M603 0H635V270H0V190 M400 0V8 M400 118V270"/></g>
+ <g stroke="#777d75" stroke-width="1.1" fill="#fff"><rect x="-2.4" y="80" width="4.8" height="110"/><rect x="397.5" y="8" width="5" height="110"/><rect x="473" y="-2.5" width="130" height="5"/></g>
+ <g stroke="#8d938a" stroke-width=".7"><path d="M399 8V118 M401 8V118 M473 -1H603 M473 1H603"/></g>
+ <g fill="#525c54" font-family="system-ui,sans-serif" font-size="9" font-weight="600"><text x="7" y="135">P1</text><text x="406" y="64">P2</text><text x="538" y="-7" text-anchor="middle">P3</text></g><g stroke="#535b55" stroke-width=".7" fill="none"><path d="M0 -18H635 M0 -23V-13 M635 -23V-13 M-17 0V270 M-22 0H-12 M-22 270H-12 M0 286H400 M400 286H635 M0 281V291 M400 281V291 M635 281V291"/></g><g fill="#3f4941" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle"><text x="317.5" y="-23">6,35 m</text><text transform="translate(-23 135) rotate(-90)">2,70 m</text><text x="200" y="299">4,00 m</text><text x="517.5" y="299">2,35 m</text></g><g >
+ <g transform="translate(325 230) rotate(0)"><rect x="-70" y="-35" width="140" height="70" rx="5" fill="url(#rugPattern)" stroke="#9b8468" stroke-width="0.7"/></g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="#37413a"><text x="325" y="230" font-weight="600" font-size="10">Tapete</text><text x="325" y="240" font-size="6.8">140 × 70 cm</text></g>
+ 
+ </g><g >
+ <g transform="translate(100 99) rotate(0)"><rect x="-79" y="-99" width="158" height="198" rx="2" fill="#a68465" stroke="#795b43" stroke-width="1"/><rect x="-76" y="-95" width="152" height="190" rx="5" fill="#faf7ef" stroke="#9a9281" stroke-width="0.8"/><rect x="-72" y="-91" width="68.5" height="33.660000000000004" rx="6" fill="#fbf9f4" stroke="#b7b2a8" stroke-width="0.6"/><rect x="3.5" y="-91" width="68.5" height="33.660000000000004" rx="6" fill="#fbf9f4" stroke="#b7b2a8" stroke-width="0.6"/><rect x="-75" y="-55" width="150" height="150" rx="5" fill="#bdb5a5" stroke="#8e877b" stroke-width="0.7"/><rect x="-75" y="-55" width="150" height="11" rx="2" fill="#ebe7da" stroke="#a69f90" stroke-width="0.5"/></g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="#37413a"><text x="100" y="109" font-weight="600" font-size="10">Queen</text><text x="100" y="119" font-size="6.8">158 × 198 cm</text></g>
+ 
+ </g><g >
+ <g transform="translate(229 99) rotate(0)"><rect x="-49" y="-99" width="98" height="198" rx="2" fill="url(#woodPattern)" stroke="#795b43" stroke-width="1"/><rect x="-46" y="-95" width="92" height="190" rx="5" fill="#faf7ef" stroke="#9a9281" stroke-width="0.8"/><rect x="-42" y="-91" width="84" height="33.660000000000004" rx="6" fill="#fbf9f4" stroke="#b7b2a8" stroke-width="0.6"/><rect x="-45" y="-55" width="90" height="150" rx="5" fill="#bdb5a5" stroke="#8e877b" stroke-width="0.7"/><rect x="-45" y="-55" width="90" height="11" rx="2" fill="#ebe7da" stroke="#a69f90" stroke-width="0.5"/><rect x="-18" y="96" width="36" height="28" rx="1" fill="#bb986e" stroke="#6e5239" stroke-width="1"/><path d="M-15 105h30" stroke="#6e5239" stroke-width="1.3"/><path d="M-15 111h30" stroke="#6e5239" stroke-width="1.3"/><path d="M-15 117h30" stroke="#6e5239" stroke-width="1.3"/><path d="M-47 -74V87 M47 -74V87" stroke="#886846" stroke-width="3"/></g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="#37413a"><text x="229" y="109" font-weight="600" font-size="10">Beliche</text><text x="229" y="119" font-size="6.8">98 × 198 cm</text></g>
+ 
+ </g><g >
+ <g transform="translate(300 52.5) rotate(90)"><rect x="-52.5" y="-20" width="105" height="40" rx="1" fill="#ffffff" stroke="#8a9188" stroke-width="1"/><rect x="-50.5" y="-18" width="101" height="36" rx="1" fill="#f5f6f1" stroke="#c9cdc5" stroke-width="0.5"/><path d="M-50.5 17H50.5 M0 13V19" stroke="#7a8179" stroke-width="1.4"/><path d="M-12 15h8 M4 15h8" stroke="#555d56" stroke-width="1.5" stroke-linecap="round"/></g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="#37413a"><text x="300" y="45.5" font-weight="600" font-size="7.3">Guarda-</text><text x="300" y="54.5" font-weight="600" font-size="7.3">roupas</text><text x="300" y="64.5" font-size="6.1">105 × 40</text></g>
+ 
+ </g><g >
+ <g transform="translate(100 267.5) rotate(0)"><rect x="-57.5" y="-2.5" width="115" height="5" rx="1" fill="#272c2d" stroke="#151717" stroke-width="0.5"/><path d="M-54.5 -1.5H54.5" stroke="#899392" stroke-width=".6"/></g>
+ <g pointer-events="none" font-family="system-ui,sans-serif" text-anchor="middle" fill="#424b46"><text x="100" y="260" font-weight="600" font-size="10">TV LED 52″</text></g>
+ 
+ </g></svg>
