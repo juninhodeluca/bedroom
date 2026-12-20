@@ -5,11 +5,11 @@ A geometria usa centímetros, sem dependências externas, backend ou envio das c
 
 ## Recursos
 
-- Planta SVG de 635 × 270 cm, quarto de 400 × 270 cm e escritório de 235 × 270 cm.
+- Planta SVG de 635 × 275 cm, quarto de 400 × 275 cm e escritório de 235 × 275 cm. Portas P1 e P2 de 80 cm e P3 de 75 cm.
 - Arraste com mouse ou toque, encaixe na grade (1, 5, 10 ou 20 cm) e alinhamento com paredes e bordas dos móveis.
 - Rotação de 90°, edição de dimensões e coordenadas numéricas, desfazer e restaurar.
 - Modelo inicial com queen, beliche de 98 × 198 cm (escada reta sem projeção externa), guarda-roupas branco de 105 × 40 cm, tapetes e TV LED.
-- Inclusão de mesa de desenvolvimento, cadeira, mesa em L de 150 × 120 cm com profundidade de 40 cm nos dois braços e outros objetos.
+- Inclusão de mesa de desenvolvimento, cadeira, mesa em L de 150 × 120 cm com profundidade de 40 cm no braço de 150 cm e 50 cm no de 120 cm e outros objetos.
 - Aviso de sobreposição geométrica, exportação SVG e importação/exportação de projeto JSON.
 
 As posições iniciais são estimativas a partir da planta ilustrada. A ferramenta indica interseções, não certifica circulação, acessibilidade nem medidas de obra. Valide as folgas dos móveis, das portas e da escada.
